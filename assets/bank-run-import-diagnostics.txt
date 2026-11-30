@@ -1,3 +1,0 @@
-Candidate 0 rejected: HTTPError: HTTP Error 403: Forbidden
-Candidate 1 rejected: HTTPError: HTTP Error 403: Forbidden
-Candidate 2 rejected: HTTPError: HTTP Error 403: Forbidden
