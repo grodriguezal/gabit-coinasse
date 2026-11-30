@@ -27,17 +27,21 @@ jobs:
               u.replace('/height:133/', '/height:800/').replace('/width:200?', '/width:1200?'),
           ]
           image = None
+          log = []
           for i, address in enumerate(variants):
               try:
                   with urllib.request.urlopen(urllib.request.Request(address, headers={'User-Agent':'Mozilla/5.0'}), timeout=25) as response:
                       data = response.read()
                   candidate = Image.open(io.BytesIO(data))
-                  print(f'Candidate {i}: {candidate.size} {candidate.format} bytes={len(data)}')
+                  log.append(f'Candidate {i}: {candidate.size} {candidate.format} bytes={len(data)}')
                   if candidate.width >= 1200 and candidate.height >= 800:
                       image = candidate.convert('RGB'); break
               except Exception as e:
-                  print(f'Candidate {i} rejected: {type(e).__name__}: {e}')
+                  log.append(f'Candidate {i} rejected: {type(e).__name__}: {e}')
+          Path('assets/bank-run-import-diagnostics.txt').write_text('\n'.join(log)+'\n',encoding='utf-8')
+          print('\n'.join(log))
           if image is None:
+              print('No high-res URL; diagnostic will be committed, not thumbnail.')
               raise SystemExit('No full-resolution signed asset URL accessible: do NOT publish thumbnail.')
           destination = Path('assets/corrida-bancaria-todos-retiran-dinero-20261130.webp')
           destination.parent.mkdir(exist_ok=True)
@@ -47,11 +51,12 @@ jobs:
               verified.verify()
           print(f'Wrote {destination}: {destination.stat().st_size} bytes')
           PY
-      - name: Guardar imagen en rama principal
+      - name: Guardar resultados en rama principal
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/corrida-bancaria-todos-retiran-dinero-20261130.webp
-          git commit -m "Add bank run editorial collage WebP"
+          git add assets/corrida-bancaria-todos-retiran-dinero-20261130.webp assets/bank-run-import-diagnostics.txt 2>/dev/null || git add assets/bank-run-import-diagnostics.txt
+          git diff --cached --quiet || git commit -m "Import bank run collage or record image diagnostics"
           git pull --rebase origin main
           git push origin HEAD:main
