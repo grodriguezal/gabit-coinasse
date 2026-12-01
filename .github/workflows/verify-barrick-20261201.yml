@@ -1,0 +1,81 @@
+name: Verificar análisis de Barrick y WebP en producción
+on:
+  push:
+    paths:
+      - '.github/workflows/verify-barrick-20261201.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-barrick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar SEO y vínculos internos de la publicación
+        run: |
+          python3 tools/validate_seo.py
+      - name: Comprobar artículo e imagen desplegados
+        run: |
+          python3 - <<'PY'
+          from urllib.request import urlopen, Request
+          import hashlib,time,io
+          from html.parser import HTMLParser
+          from pathlib import Path
+          base = 'https://gabitcoinasse.com'
+          slug = 'barrick-mining-esta-barata-oro-valoracion'
+          image_path = '/assets/barrick-oro-mineria-editorial-20261201.webp'
+          sha='8bfa9a574e2ecd45db6aa220e671ef4f91e0823c6e3f767df3f76238db0a55b8'
+          expected_size=745560
+          def get(path):
+              url=base+path
+              last=None
+              for attempt in range(12):
+                  try:
+                      with urlopen(Request(url,headers={'User-Agent':'Gabit-Editorial-Verification/1.0','Cache-Control':'no-cache'}),timeout=30) as resp:
+                          assert resp.status==200, (url,resp.status)
+                          out=resp.read()
+                      print('HTTP 200',url, len(out))
+                      return out
+                  except Exception as e:
+                      last=e
+                      print('Retry',attempt+1,url,str(e))
+                      time.sleep(10)
+              raise SystemExit('URL failed '+url+' '+str(last))
+          asset=get(image_path)
+          assert len(asset)==expected_size, ('Wrong asset length',len(asset))
+          assert asset[:4]==b'RIFF' and asset[8:12]==b'WEBP', 'Invalid WebP signature'
+          assert hashlib.sha256(asset).hexdigest()==sha,'PUBLIC IMAGE IS NOT ORIGINAL APPROVED IMAGE'
+          article=get('/mercados/'+slug+'/').decode('utf-8')
+          checks=[
+              '¿BARRICK MINING ESTÁ BARATA O EL ORO YA ESTÁ EN SU PRECIO?',
+              'width="1536" height="1024"',
+              'class="article-thread"',
+              'class="article-sources"',
+              '<link rel="canonical" href="'+base+'/mercados/'+slug+'/"',
+              '<meta property="og:image" content="'+base+image_path+'"',
+              '<meta name="twitter:image" content="'+base+image_path+'"',
+              'application/ld+json',
+              'AISC Q3 2026',
+              '35,71 dólares',
+              'NOTA 3/5',
+          ]
+          for c in checks: assert c in article,('article missing',c)
+          assert 'En Gabit ya explicamos' not in article
+          pages={
+              '/':['id="latest-general-list"',slug,'TE INVITAN A JUGAR CUANDO CASI TODO TIENE DUEÑO','assets/barrick-oro-mineria-editorial-20261201.webp','id="analisis-empresas"'],
+              '/analisis-de-empresas/':['data-sector="materiales"',slug,'12 ANÁLISIS DISPONIBLES'],
+              '/articulos/':[slug],
+              '/mercados/':[slug],
+              '/sitemap.xml':[slug],
+              '/mercados/por-que-cae-el-oro-2026/':[slug],
+              '/mercados/esta-caro-el-oro-frente-a-bolsa-vivienda-bitcoin-dinero/':[slug],
+              '/dinero/que-es-el-debasement-trade/':[slug],
+          }
+          for path,needles in pages.items():
+              page=get(path).decode('utf-8')
+              for needle in needles: assert needle in page,(path,'missing',needle)
+          assert article.count('href="../por-que-cae-el-oro-2026/"')==1
+          assert article.count('href="../esta-caro-el-oro-frente-a-bolsa-vivienda-bitcoin-dinero/"')==1
+          assert article.count('href="../../dinero/que-es-el-debasement-trade/"')==1
+          print('PASS: deployed Barrick article, SEO/social, company index, Materials filter, home, archive, hub, sitemap, incoming and outgoing links, exact high-resolution WebP bytes')
+          PY
