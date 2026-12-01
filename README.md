@@ -9,6 +9,7 @@ Primera versión funcional de la homepage de Gabit Coinasse, construida como sit
 - Dinero, economía, mercados y poder como puertas principales.
 - Bitcoin aparece cuando es editorialmente relevante, no como categoría dominante de entrada.
 - Sistema visual basado en papel hueso, tinta negra, amarillo Gabit, collage y anotaciones.
+- **Voz editorial:** nunca introducir el artículo con «En Gabit…», «Gabit cree/dice», «ya explicamos» o «hemos hablado de». Gabit Coinasse es la firma editorial, no un personaje ni un narrador autorreferencial. Enlazar otras piezas mediante la pregunta o el mecanismo, sin mencionar al medio en el cuerpo.
 
 ## Procedimiento obligatorio de imágenes editoriales
 
