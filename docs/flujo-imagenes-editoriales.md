@@ -35,7 +35,7 @@ Repositorio: `grodriguezal/gabit-coinasse`; rama principal: `main`.
 
 **Cuando el WebP local no sea directamente visible desde la herramienta de GitHub:** el procedimiento probado de transferencia es:
 
-1. En el entorno que lee `/mnt/data/...`, codificar el WebP íntegro en base64, sin redimensionar, y registrar **longitud original, dimensiones, SHA-256 y Git blob SHA-1** (este último se calcula sobre `b"blob " + len(bytes) + b"\\0" + bytes`).
+1. En el entorno que lee `/mnt/data/...`, codificar el WebP íntegro en base64, sin redimensionar, y registrar **longitud original, dimensiones, SHA-256 y Git blob SHA-1** (en Python: \`hashlib.sha1(b"blob " + str(len(data)).encode() + b"\x00" + data).hexdigest()\`, con \`data\` como bytes del archivo WebP).
 2. Dividir **el texto base64** en bloques ordenados (aprox. 2.000 caracteres para límites de herramientas); crear cada bloque como *blob de texto UTF-8* con `create_blob`. No interpretarlos como imágenes ni convertirlos a archivos visuales.
 3. Recuperar esos blobs de texto con `fetch_blob`, unir **en el mismo orden**, comprobar longitud e integridad y llamar **una sola vez** a `create_blob` con `encoding: "base64"` para producir el blob binario real.
 4. Comparar el Git blob SHA devuelto con el calculado a partir del WebP original. **Si no coinciden, abortar**. Incorporar el SHA binario con `create_tree` → `create_commit` → `update_ref` en la ruta exacta de `assets/`. No publicar fragments base64, SVG con una miniatura incrustada, AVIF temporales ni scripts de transporte como imagen final.
