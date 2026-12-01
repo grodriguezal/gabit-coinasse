@@ -1,0 +1,57 @@
+name: Verificar nueva imagen bancaria 1536x1024 en producción
+on:
+  push:
+    paths:
+      - '.github/workflows/verify-corrida-hires.yml'
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmar contenido binario real, portada, metadatos y enlaces públicos
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request, struct
+          root = "https://gabitcoinasse.com"
+          asset = "/assets/corrida-bancaria-todos-retiran-dinero-20261130.webp"
+          suffix = "?v=20261201-hires"
+          expected_size = 620944
+          expected_sha256 = "775daab21ee4f42f2aaec78ecdb1a0f884a1268f0c07dc94edca8e0f85d0a916"
+          article_path = "/dinero/que-pasaria-si-todos-retiraran-dinero-del-banco/"
+          def get(path):
+              req=urllib.request.Request(root+path,headers={"Cache-Control":"no-cache","User-Agent":"Gabit-Coinasse-Publication-Verification/1.0"})
+              with urllib.request.urlopen(req,timeout=25) as r:
+                  assert r.status==200, f"HTTP {r.status} {path}"
+                  return r.read()
+          for attempt in range(25):
+              try:
+                  content = get(asset+suffix)
+                  actual=hashlib.sha256(content).hexdigest()
+                  article=get(article_path).decode("utf-8")
+                  assert actual==expected_sha256, f"old or altered image: {actual}"
+                  assert len(content)==expected_size, f"image length {len(content)}"
+                  assert content[:4]==b"RIFF" and content[8:12]==b"WEBP"
+                  assert "width=\"1536\" height=\"1024\"" in article
+                  assert asset+suffix in article
+                  assert f'<meta property="og:image" content="{root+asset+suffix}">' in article
+                  assert f'<meta name="twitter:image" content="{root+asset+suffix}">' in article
+                  break
+              except Exception as e:
+                  print(f"Web deployment verification attempt {attempt+1}/25: {e}")
+                  if attempt==24: raise
+                  time.sleep(10)
+          home=get("/").decode("utf-8")
+          archive=get("/articulos/").decode("utf-8")
+          dinero=get("/dinero/").decode("utf-8")
+          sitemap=get("/sitemap.xml").decode("utf-8")
+          slug="que-pasaria-si-todos-retiraran-dinero-del-banco"
+          assert slug in home and "id=\"latest-general-list\"" in home
+          assert slug in archive and slug in dinero and slug in sitemap
+          assert "TE INVITAN A JUGAR" in home, "Curated homepage inadvertently changed"
+          for path in ["/dinero/que-es-el-dinero/","/dinero/quien-crea-realmente-el-dinero/","/dinero/que-hace-realmente-un-banco-central/"]:
+              assert slug in get(path).decode("utf-8"),"Missing inbound link: "+path
+          print("PASS: live original WebP SHA256="+expected_sha256)
+          print("PASS: image 620944 bytes, 1536x1024 intrinsic dimensions, article metadata and social cards")
+          print("PASS: article, homepage, archive, Dinero hub, sitemap, and 3 inbound links")
+          PY
