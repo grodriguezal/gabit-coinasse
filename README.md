@@ -10,6 +10,10 @@ Primera versión funcional de la homepage de Gabit Coinasse, construida como sit
 - Bitcoin aparece cuando es editorialmente relevante, no como categoría dominante de entrada.
 - Sistema visual basado en papel hueso, tinta negra, amarillo Gabit, collage y anotaciones.
 
+## Procedimiento obligatorio de imágenes editoriales
+
+**Antes de generar, convertir, sustituir o publicar una imagen, leer [docs/flujo-imagenes-editoriales.md](docs/flujo-imagenes-editoriales.md).** Contiene el método verificado de transferencia binaria a GitHub, estándar de resolución y calidad, bust de caché, verificación mediante hashes del archivo desplegado y criterio estricto para declarar una imagen publicada. No sustituir el procedimiento por miniaturas ni dar por terminada una publicación solo por tener un commit.
+
 ## Desarrollo local
 
 Abre `index.html` directamente o sirve la carpeta con cualquier servidor estático.
