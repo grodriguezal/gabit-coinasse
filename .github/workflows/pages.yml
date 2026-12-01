@@ -87,6 +87,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Esperar propagación del artefacto de Pages
+        run: sleep 15
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
