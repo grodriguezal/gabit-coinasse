@@ -100,6 +100,9 @@ jobs:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verificar también el DOM público con Chrome y todos los scripts
+        run: |
+          NODE_PATH=/tmp/gabit-browser/node_modules node tools/test_home_rendered.cjs "https://gabitcoinasse.com/?browser-check=$GITHUB_SHA"
       - name: Verificar Lo último directamente en la home pública
         run: |
           python3 - <<'PY'
