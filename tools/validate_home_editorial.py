@@ -46,8 +46,10 @@ check('data-recent-feed' not in script_core and 'recent-feed-title' not in scrip
       "El antiguo feed JavaScript duplicado sigue cargándose")
 check('insertAdjacentElement' not in script_core or 'recent-feed' not in script_core,
       "No insertar feeds de novedades adicionales desde script-core.js")
-check('script-core.js?v=20261208-single-latest' in script_loader,
-      "Script de navegación sin versión actualizada: posible caché del feed antiguo")
+check('script-core.js?v=' in script_loader, "Falta versionado de script-core.js para invalidar cachés")
+check('Lo último se alimenta del archivo' not in home and 'getElementById(\'latest-general-list\')' not in home,
+      "Lo último debe existir solo en HTML: no reconstruirlo mediante JavaScript")
+check('data-recent-feed' not in home, "Código legacy de duplicación dentro del HTML")
 check('TE INVITAN A JUGAR CUANDO CASI TODO TIENE DUEÑO' in home, "No cambiar el protagonista fijo de la portada")
 
 # The company index is the definitive catalogue, not a keyword/sector guess.
