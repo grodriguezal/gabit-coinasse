@@ -26,7 +26,7 @@
     grid.insertBefore(card, before || null);
   };
 
-  loadScript('/script-core.js?v=20261005-spacex-integration')
+  loadScript('/script-core.js?v=20261208-single-latest')
     .then(() => {
       integrateSpaceX();
       const path = `${window.location.pathname.replace(/\/+$/, '')}/`;
