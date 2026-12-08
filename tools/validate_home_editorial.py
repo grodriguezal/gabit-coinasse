@@ -10,6 +10,8 @@ import re
 from html import unescape
 
 home = Path("index.html").read_text(encoding="utf-8")
+script_loader = Path("script.js").read_text(encoding="utf-8")
+script_core = Path("script-core.js").read_text(encoding="utf-8")
 archive = Path("articulos/index.html").read_text(encoding="utf-8")
 company_index = Path("analisis-de-empresas/index.html").read_text(encoding="utf-8")
 
@@ -37,6 +39,15 @@ check(len(re.findall(r'<h2\b[^>]*>\s*LO ÚLTIMO\.?\s*</h2>', home)) == 1, "El t�
 check(sum('id="analisis-empresas"' in s for s in sections) == 1, "Debe existir exactamente una sección Análisis de empresas")
 check(sum('data-editorial="company-analysis"' in s for s in sections) == 1, "El módulo de empresas está duplicado")
 check(sum('data-editorial="curated"' in s for s in sections) == 1, "El módulo Destacados no debe duplicarse")
+# Catch the previous bug: a legacy JS module inserted a SECOND recent-feed
+# after the hero. Static HTML tests alone incorrectly passed for months.
+check('recentSection' not in script_core, "script-core.js no puede crear un segundo bloque Lo último")
+check('data-recent-feed' not in script_core and 'recent-feed-title' not in script_core,
+      "El antiguo feed JavaScript duplicado sigue cargándose")
+check('insertAdjacentElement' not in script_core or 'recent-feed' not in script_core,
+      "No insertar feeds de novedades adicionales desde script-core.js")
+check('script-core.js?v=20261208-single-latest' in script_loader,
+      "Script de navegación sin versión actualizada: posible caché del feed antiguo")
 check('TE INVITAN A JUGAR CUANDO CASI TODO TIENE DUEÑO' in home, "No cambiar el protagonista fijo de la portada")
 
 # The company index is the definitive catalogue, not a keyword/sector guess.
