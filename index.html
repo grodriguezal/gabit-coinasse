@@ -184,47 +184,4 @@ window.addEventListener('pageshow',e=>{if(e.persisted)frame=requestAnimationFram
       });
     }).catch(function(){/* Se conservan destacado y tres artículos en el HTML inicial. */});
 })();
-</script><script>
-/* Lo último se alimenta del archivo y excluye las empresas por pertenencia al índice
-   de Análisis de empresas. La versión HTML inicial sirve también sin JavaScript. */
-(function(){
-  const list=document.getElementById('latest-general-list');
-  if(!list||typeof fetch!=='function'||typeof DOMParser!=='function')return;
-  Promise.all([
-    fetch('articulos/',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw new Error('Archivo no disponible');return r.text();}),
-    fetch('analisis-de-empresas/',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw new Error('Índice no disponible');return r.text();})
-  ]).then(function(pages){
-    const parser=new DOMParser();
-    const archive=parser.parseFromString(pages[0],'text/html');
-    const companies=parser.parseFromString(pages[1],'text/html');
-    const companyPaths=new Set([...companies.querySelectorAll('#company-analysis-grid > a[href]')]
-      .map(a=>(a.getAttribute('href')||'').replace(/^\.\.\//,'')).filter(Boolean));
-    const items=[...archive.querySelectorAll('[data-hub-grid] > a[data-published]')]
-      .filter(a=>/^\d{4}-\d{2}-\d{2}$/.test(a.dataset.published||''))
-      .filter(a=>!companyPaths.has((a.getAttribute('href')||'').replace(/^\.\.\//,'')))
-      .sort((a,b)=>b.dataset.published.localeCompare(a.dataset.published)).slice(0,5);
-    if(items.length!==5)return;
-    const fragment=document.createDocumentFragment();
-    items.forEach(function(a,i){
-      const source=a.getAttribute('href')||'';
-      if(!/^\.\.\/(?:dinero|economia|mercados|poder)\/[a-z0-9-]+\/$/.test(source))return;
-      const title=(a.querySelector('h2')?.textContent||'').trim();
-      const meta=(a.querySelector('span')?.textContent||'').trim();
-      const summary=(a.querySelector('p')?.textContent||'').trim();
-      if(!title||!meta)return;
-      const li=document.createElement('li');li.className='editorial-recent-item';
-      const link=document.createElement('a');link.href=source.replace(/^\.\.\//,'');
-      const index=document.createElement('span');index.className='editorial-recent-number';index.textContent=String(i+1).padStart(2,'0');
-      const content=document.createElement('div');content.className='editorial-recent-body';
-      const p=document.createElement('p');p.className='meta';p.textContent=meta;
-      if(i===0){const tag=document.createElement('span');tag.className='editorial-recent-badge';tag.textContent='MÁS RECIENTE';p.append(document.createTextNode(' '),tag);}
-      const h=document.createElement('h3');h.textContent=title;
-      const excerpt=document.createElement('p');excerpt.className='editorial-recent-summary';excerpt.textContent=summary;
-      content.append(p,h,excerpt);
-      const arrow=document.createElement('span');arrow.className='editorial-recent-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';
-      link.append(index,content,arrow);li.append(link);fragment.append(li);
-    });
-    if(fragment.childElementCount===5)list.replaceChildren(fragment);
-  }).catch(function(){/* Conservamos el HTML inicial en caso de error de red. */});
-})();
 </script></body></html>
