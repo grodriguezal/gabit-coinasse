@@ -10,6 +10,9 @@ Primera versión funcional de la homepage de Gabit Coinasse, construida como sit
 - Bitcoin aparece cuando es editorialmente relevante, no como categoría dominante de entrada.
 - Sistema visual basado en papel hueso, tinta negra, amarillo Gabit, collage y anotaciones.
 - **Voz editorial:** nunca introducir el artículo con «En Gabit…», «Gabit cree/dice», «ya explicamos» o «hemos hablado de». Gabit Coinasse es la firma editorial, no un personaje ni un narrador autorreferencial. Enlazar otras piezas mediante la pregunta o el mecanismo, sin mencionar al medio en el cuerpo.
+- **Separación editorial de la home — norma obligatoria:** «Lo último» muestra **solo los cinco artículos generales más recientes**; **no** incluye análisis de empresas, aunque sean la publicación más nueva. Los análisis se añaden a su **archivo propio** (`analisis-de-empresas/`) y al **módulo «Análisis de empresas» de la home**. También pertenecen a los índices `articulos/`, `mercados/` y al sitemap. No insertar una empresa en «Lo último» ni crear otra sección «Lo último».
+- **Control de publicación obligatorio:** `python3 tools/validate_home_editorial.py` debe pasar. Compara los cinco artículos generales con `articulos/`, excluye todos los enlaces presentes en el catálogo de empresas y comprueba que existe **exactamente un** bloque «Lo último». El workflow de Pages bloquea el despliegue si falla. La portada editorial principal y «Destacados» siguen siendo selecciones curadas, no RSS.
+
 
 ## Procedimiento obligatorio de imágenes editoriales
 
