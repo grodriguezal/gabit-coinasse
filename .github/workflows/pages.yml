@@ -79,6 +79,8 @@ jobs:
           assert 'id="latest-general-list"' in home, "Falta Lo último"
           print("PASS: estructura esencial preparada")
           PY
+      - name: Bloquear Lo último duplicado o mezclado con análisis de empresas
+        run: python3 tools/validate_home_editorial.py
       # La portada es una selección editorial y puede cambiar entre commits.
       # Las auditorías de contenido no deben tumbar la publicación completa.
       - name: Auditar SEO sin bloquear la publicación
