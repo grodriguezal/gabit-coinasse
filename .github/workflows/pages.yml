@@ -81,6 +81,12 @@ jobs:
           PY
       - name: Bloquear Lo último duplicado o mezclado con análisis de empresas
         run: python3 tools/validate_home_editorial.py
+      - name: Preparar navegador real para detectar módulos duplicados
+        run: npm install --prefix /tmp/gabit-browser --no-audit --no-fund --no-save playwright@1.58.2
+      - name: Bloquear duplicaciones introducidas por JavaScript
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/gabit-home-server.log 2>&1 &
+          NODE_PATH=/tmp/gabit-browser/node_modules node tools/test_home_rendered.cjs http://127.0.0.1:8765/
       # La portada es una selección editorial y puede cambiar entre commits.
       # Las auditorías de contenido no deben tumbar la publicación completa.
       - name: Auditar SEO sin bloquear la publicación
