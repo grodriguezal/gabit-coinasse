@@ -17,6 +17,9 @@ on:
       - articulos/index.html
       - analisis-de-empresas/index.html
       - tools/validate_home_editorial.py
+      - tools/test_home_rendered.cjs
+      - script.js
+      - script-core.js
       - .github/workflows/check-home-latest.yml
   workflow_dispatch:
 
