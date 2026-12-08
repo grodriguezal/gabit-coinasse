@@ -4,35 +4,24 @@ on:
   push:
     paths:
       - index.html
+      - articulos/index.html
+      - analisis-de-empresas/index.html
+      - tools/validate_home_editorial.py
       - .github/workflows/check-home-latest.yml
   pull_request:
     paths:
       - index.html
+      - articulos/index.html
+      - analisis-de-empresas/index.html
+      - tools/validate_home_editorial.py
       - .github/workflows/check-home-latest.yml
   workflow_dispatch:
 
 jobs:
   validate-home:
+    name: Comprobar Lo último solo general y único
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check single Lo ultimo and preserved curated modules
-        run: |
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-
-          html = Path("index.html").read_text(encoding="utf-8")
-          checks = {
-              'No duplicate Lo último heading': len(re.findall(r'<h[1-6][^>]*>\s*LO ÚLTIMO\s*</h[1-6]>', html, re.I)) == 0,
-              'No duplicate Lo último section ID': html.count('id="home-new-title"') == 0,
-              'No duplicated latest section': html.count('data-editorial="latest"') == 0,
-              'Featured section': html.count('id="featured-title"') == 1,
-              'Company analysis section': html.count('id="company-analysis-title"') == 1,
-              'Hero preserved': 'class="hero editorial-carousel"' in html,
-          }
-          for name, ok in checks.items():
-              print(('OK' if ok else 'FAIL') + ': ' + name)
-          if not all(checks.values()):
-              raise SystemExit("Homepage editorial structure validation failed")
-          PY
+      - name: Validar módulos editoriales, orden y separación de empresas
+        run: python3 tools/validate_home_editorial.py
