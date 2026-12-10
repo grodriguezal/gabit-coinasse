@@ -83,3 +83,7 @@ Para verificar las URL públicas, si el entorno local no tiene red, ejecutar un 
 - Decir que no tenemos herramientas para publicar sin comprobar las herramientas conectadas al repositorio.
 
 **Criterio final:** el lector recibe exactamente la portada aprobada en calidad editorial, en todas las rutas donde se usa, con despliegue y verificación pública probados.
+
+## 6. Confirmación operativa — Costco, 10 diciembre 2026
+
+En cada chat nuevo, abrir este documento **antes de intentar publicar**. No depender de una clonación local: si no hay DNS/red, usar directamente el conector GitHub. La transferencia Library → files__read → create_blob base64 funcionó nuevamente con Costco. Convertir el original a WebP calidad 92, 1536 × 1024, codificar en líneas de 1.000 caracteres, subir temporalmente el texto a Library, leer ventanas de 20 líneas en lotes de cinco, concatenar en orden, verificar longitud y comparar Git blob SHA con el original. Obtener la cabeza y árbol de main mediante GitHub GET git/ref/heads/main y git/commits/{sha}; crear árbol sobre esa base, commit y update_ref con expected_sha. Leer de nuevo el blob publicado, eliminar el transporte temporal y verificar el despliegue. Para sustituciones visuales usar nombre versionado y actualizar todas las referencias sin alterar el artículo ni otros módulos. La claridad narrativa prima sobre el minimalismo: conservar los elementos que explican el modelo (en Costco, tarjeta reconocible, almacén, carrito y recibo); no eliminar información visual útil por simplificar.
