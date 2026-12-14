@@ -215,8 +215,8 @@
     "description": "Por qué cae el oro pese a las compras oficiales, la inflación y la guerra: tasas reales, oferta, liquidez y tesis de valoración."
   },
   "mercados/cuanto-te-cuestan-las-comisiones-a-largo-plazo/index.html": {
-    "title": "Costes de inversión: cuánto te quitan las comisiones — Gabit Coinasse",
-    "description": "Un 1% no se lleva solo el 1%: también las ganancias futuras de ese dinero. Simula cuánto cuestan las comisiones al invertir durante décadas."
+    "title": "Calculadora de comisiones de fondos y ETF a largo plazo — Gabit Coinasse",
+    "description": "Simula cuánto te cuestan las comisiones de fondos y ETF según el capital, el plazo, la rentabilidad y el coste anual. Compara el resultado con y sin comisiones."
   },
   "mercados/esta-caro-el-oro-frente-a-bolsa-vivienda-bitcoin-dinero/index.html": {
     "title": "¿Está caro el oro? Comparación real con bolsa, vivienda, Bitcoin y M2 — Gabit Coinasse",
@@ -277,5 +277,17 @@
   "mercados/bolsa-23-horas-wall-street-liquidez-riesgos/index.html": {
     "title": "La bolsa abre 23 horas: ¿más libertad o menos liquidez? — Gabit Coinasse",
     "description": "Nasdaq y NYSE Arca ya negocian acciones 23 horas al día. Qué cambia de verdad, por qué puede haber peores precios de noche y quién gana con Wall Street 23/5."
+  },
+  "mercados/que-significa-yield-bono-10-anos/index.html": {
+    "title": "Bono de EE. UU. a 10 años: qué es y por qué importa — Gabit Coinasse",
+    "description": "Qué mide el rendimiento del bono del Tesoro de EE. UU. a diez años, en qué se diferencia del cupón y por qué influye en el crédito y la bolsa."
+  },
+  "mercados/etf-apalancados-volatility-drag/index.html": {
+    "title": "ETF apalancados x3: cómo funcionan y qué riesgo tienen — Gabit Coinasse",
+    "description": "Un ETF x3 multiplica el movimiento diario, no el rendimiento acumulado. Un ejemplo de dos días explica cómo la volatilidad puede cambiar el resultado."
+  },
+  "dinero/crypto-infraestructura-financiera-stablecoins-tokenizacion/index.html": {
+    "title": "Crypto-as-a-Service: cómo integran cripto los neobancos — Gabit Coinasse",
+    "description": "Qué es Crypto-as-a-Service (CaaS), cómo permite a los neobancos integrar custodia y pagos con stablecoins y qué riesgos conserva cada parte."
   }
 }
