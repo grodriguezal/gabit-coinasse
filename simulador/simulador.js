@@ -17,7 +17,7 @@ const usd = v => 'US$ '+new Intl.NumberFormat('es',{maximumFractionDigits:0}).fo
 const percent = v => new Intl.NumberFormat('es',{style:'percent',maximumFractionDigits:1}).format(v);
 const palette = ['#63605d','#111111','#a33c10'];
 let data, chartData, cursor, curves, comparison = false, limits;
-const svg = byId('chart'), scrub = byId('scrub'), entry = byId('entry');
+const svg = byId('chart'), scrub = byId('scrub'), entry = byId('entry'), useStart = byId('use-start');
 let entryDates = [];
 const sets = ['A','B'].map((name,i) => {
   const box = document.createElement('fieldset');
@@ -46,35 +46,45 @@ byId('compare').onclick = () => {
 byId('guide').innerHTML = Object.entries(assets).map(([t,[n,d]])=>'<article><h3>'+n+'</h3><p>'+d+'</p><a href="https://etfiq.com/data/series/'+t.toLowerCase()+'.json">Serie del fondo '+t+'</a></article>').join('');
 function normalize(set){
   const entries = [...set.list.children].map(d=>[d.querySelector('select').value,d.querySelector('input')]);
-  const total = entries.reduce((s,[,f])=>s+Number(f.value),0), valid = total === 100 && entries.every(([,f])=>f.validity.valid && f.value !== '');
-  set.total.textContent = 'Asignado: '+ total +'%. '+(valid?'':'El total debe sumar 100%.');
+  const total = entries.reduce((s,[,f])=>s+Number(f.value),0);
+  const fieldsValid = entries.every(([,f])=>f.validity.valid && f.value !== '');
+  const valid = fieldsValid && total <= 100;
+  const detail = !fieldsValid ? 'Usa porcentajes enteros entre 0% y 100%.' : total > 100 ? 'Reduce '+(total-100)+' puntos para no superar el 100%.' : total < 100 ? 'El '+(100-total)+'% restante queda sin invertir.' : 'Todo el dinero está asignado.';
+  set.total.textContent = 'Asignado: '+total+'%. '+detail;
   set.total.classList.toggle('bad',!valid);
-  return valid ? entries.filter(([,f])=>Number(f.value)>0).map(([t,f])=>[t,Number(f.value)/100]) : null;
+  return valid ? {positions:entries.filter(([,f])=>Number(f.value)>0).map(([t,f])=>[t,Number(f.value)/100]),cash:(100-total)/100} : null;
 }
-function message(txt){
+function message(txt, suggestedStart){
   $status.textContent=txt;$status.classList.add('bad');byId('visual').hidden=true;byId('scores').replaceChildren();
+  useStart.hidden=!suggestedStart;
+  useStart.onclick=suggestedStart ? ()=>{$start.value=suggestedStart;update();} : null;
+  if(suggestedStart)useStart.textContent='Usar primera fecha disponible: '+date(suggestedStart);
 }
 function update(){
   if(!data)return;
   const mixes=sets.slice(0,comparison?2:1).map(normalize);
-  if(mixes.some(m=>!m))return message('Reparte el 100% en cada cartera para ver la comparación.');
+  if(mixes.some(m=>!m))return message('Revisa los porcentajes de la cartera '+sets[mixes.findIndex(m=>!m)].name+'. Puedes invertir menos del 100%, pero no más.');
   const amount=Number($amount.value);
   if(!$amount.validity.valid||!amount)return message('Introduce un monto inicial entre US$ 1 y US$ 1.000.000.000.');
   if(!$start.value||!$end.value||$start.value>$end.value)return message('Elige fechas de inicio y fin en ese orden.');
-  const active=[...new Set(mixes.flat().map(([t])=>t))];
+  const selected=[...new Set(mixes.flatMap(m=>m.positions.map(([t])=>t)))];
+  const active=selected.length ? selected : ['SPY'];
   entryDates=data[active[0]].dates.filter(d=>d < $end.value && active.every(t=>data[t].map.has(d)));
   entry.disabled=entryDates.length<2;
   entry.max=Math.max(0,entryDates.length-1);
   entry.value=Math.max(0,entryDates.findIndex(d=>d >= $start.value));
   if(entryDates.length)entry.setAttribute('aria-valuetext',date(entryDates[Number(entry.value)]));
   const early=active.filter(t=>data[t].dates[0]>$start.value);
-  if(early.length)return message('No hay histórico para esa fecha: '+early.map(t=>assets[t][0]+' desde '+date(data[t].dates[0])).join('; ')+'. Avanza la fecha de inicio o quita ese activo.');
+  if(early.length){
+    const first=data[active[0]].dates.filter(d=>d<=$end.value && active.every(t=>data[t].map.has(d)));
+    return message('No hay datos para esa fecha: '+early.map(t=>assets[t][0]+' desde '+date(data[t].dates[0])).join('; ')+'. '+(first.length>=2?'Puedes empezar en la primera fecha con datos para todos.':'Elige un período posterior o quita esos activos.'),first.length>=2 ? first[0] : null);
+  }
   const latest=active.map(t=>data[t].dates.at(-1)).sort()[0];
   if($end.value>latest)return message('La última fecha disponible para esta combinación es '+date(latest)+'.');
   const dates=data[active[0]].dates.filter(d=>d >= $start.value && d <= $end.value && active.every(t=>data[t].map.has(d)));
   if(dates.length<2)return message('Elige un período con al menos dos días de cotización comunes.');
   const starts=Object.fromEntries(active.map(t=>[t,data[t].map.get(dates[0])]));
-  curves=[[...dates].map(()=>amount),...mixes.map(m=>dates.map(d=>amount*m.reduce((sum,[t,w])=>sum+w*data[t].map.get(d)/starts[t],0)))];
+  curves=[[...dates].map(()=>amount),...mixes.map(m=>dates.map(d=>amount*(m.cash+m.positions.reduce((sum,[t,w])=>sum+w*data[t].map.get(d)/starts[t],0))))];
   chartData=dates;
   const names=['Sin invertir','Cartera A','Cartera B'];
   byId('scores').innerHTML=curves.map((line,i)=>{
@@ -84,6 +94,7 @@ function update(){
     return '<div class="sim-score" style="--series:'+palette[i]+'"><span>'+names[i]+'</span><strong>'+usd(end)+'</strong><small>'+(i?'Cambio: '+(diff>0?'+':'')+percent(diff)+'<br>Peor caída: '+percent(fall):'Sin intereses')+'</small></div>';
   }).join('');
   byId('legend').innerHTML=curves.map((_,i)=>'<span style="--series:'+palette[i]+'">'+names[i]+'</span>').join('');
+  useStart.hidden=true;
   $status.classList.remove('bad');$status.textContent=date(dates[0])+' a '+date(dates.at(-1))+' · En USD';
   scrub.max=dates.length-1; scrub.value=scrub.max;
   byId('visual').hidden=false;
