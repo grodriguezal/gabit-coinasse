@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://gabitcoinasse.com/simulador/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/v1.css"><link rel="stylesheet" href="./simulador.css">
-<script defer src="./simulador.js?v=20261216-carteras"></script>
+<script defer src="./simulador.js?v=20261216-decada"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">SALTAR AL CONTENIDO</a>
@@ -49,8 +49,8 @@
   <section class="sim-guide" aria-labelledby="guide-title"><p class="sim-tag">SIN JERGA</p><h2 id="guide-title">¿Qué estás eligiendo?</h2><p>Un índice reúne empresas según ciertas reglas. Usamos fondos que se compran en bolsa (ETF) como referencia para ver cómo habría sido invertir en ellos.</p><div id="guide" class="sim-guide-grid"></div></section>
   <details class="sim-method"><summary>Cómo se calcula y de dónde salen los datos</summary>
     <p>Una sola inversión al inicio, en dólares estadounidenses. Sin aportes posteriores. Mantienes lo que compraste: los porcentajes pueden cambiar con el tiempo. La parte no asignada de cada cartera se mantiene en efectivo, sin intereses. Los fondos reflejan sus propios gastos y reinvierten las distribuciones cuando las hay. No se descuentan impuestos, comisiones de tu intermediario ni inflación; el dinero sin invertir gana 0% nominal.</p>
-    <p>Comparamos los cierres de los días con datos para todos los activos seleccionados. Si eliges un día sin cotización, usamos el siguiente cierre común para empezar y el último cierre común dentro del período para terminar. Si una serie no existía al inicio, te avisamos y no calculamos esa combinación hasta que cambies la fecha. La peor caída se mide con esos cierres; no incluye variaciones intradía ni de fines de semana.</p>
-    <p>Fuente: <a href="https://etfiq.com/data/">ETFIQ</a>, series de retorno total de los fondos indicados. Datos al <time id="source-date"></time>. Bitcoin, Ethereum y oro se aproximan con productos cotizados, no con el precio directo del activo. Para Europa usamos un fondo amplio de FTSE, no el STOXX Europe 600.</p>
+    <p>Comparamos solo los días con datos para todos los activos seleccionados. Usamos cierres bursátiles para los fondos y el precio diario en dólares para las criptomonedas; no son cotizaciones a la misma hora. Si eliges un día sin cotización, usamos el siguiente cierre común para empezar y el último cierre común dentro del período para terminar. Si una serie no existía al inicio, te avisamos y no calculamos esa combinación hasta que cambies la fecha. La peor caída se mide con esos cierres; no incluye variaciones intradía ni de fines de semana.</p>
+    <p>Fuentes: <a href="https://etfiq.com/data/">ETFIQ</a> para el retorno total de los fondos y <a href="https://github.com/coinmetrics/data">Coin Metrics</a> para los precios directos de bitcoin y ether en USD (PriceUSD, normalizado para esta simulación, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). Datos hasta el <time id="source-date"></time>. El oro se representa con GLD y la bolsa europea con un fondo amplio de FTSE, no con el STOXX Europe 600.</p>
     <p>Es una simulación educativa. Los resultados del pasado no predicen los del futuro.</p>
   </details>
 </main>

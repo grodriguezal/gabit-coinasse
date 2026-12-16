@@ -6,8 +6,8 @@ const assets = {
   EEM: ['MSCI Emergentes','Empresas grandes y medianas de mercados emergentes, como India, China y Brasil. Sus bolsas y monedas pueden moverse de forma distinta.'],
   VGK: ['Bolsa de Europa','Empresas de mercados europeos desarrollados, incluidos Reino Unido y Suiza. La referencia es el fondo de Vanguard ligado a FTSE Developed Europe All Cap.'],
   GLD: ['Oro','El metal, no las acciones de mineras. No paga dividendos: el resultado depende de cómo cambie el precio.'],
-  IBIT: ['Bitcoin','Un activo digital que no depende de un banco central y cuyo precio puede variar mucho. Aquí usamos un fondo que mantiene bitcoin.'],
-  ETHA: ['Ethereum','Ether es el activo que se usa en la red Ethereum para pagar operaciones. Aquí lo seguimos a través de un fondo, sin añadir rendimientos por staking.']
+  BTC: ['Bitcoin','Un activo digital que no depende de un banco central y cuyo precio puede variar mucho. Simulamos comprar bitcoin directamente, no un fondo.'],
+  ETH: ['Ethereum','Ether es el activo que se usa en la red Ethereum para pagar operaciones. Simulamos comprar ether directamente, sin intereses ni recompensas por staking.']
 };
 const byId = id => document.getElementById(id);
 const $amount = byId('amount'), $start = byId('start'), $end = byId('end'), $status = byId('status');
@@ -43,7 +43,12 @@ byId('compare').onclick = () => {
   byId('compare').textContent = comparison ? 'Quitar segunda cartera' : '+ Comparar otra cartera';
   update();
 };
-byId('guide').innerHTML = Object.entries(assets).map(([t,[n,d]])=>'<article><h3>'+n+'</h3><p>'+d+'</p><a href="https://etfiq.com/data/series/'+t.toLowerCase()+'.json">Serie del fondo '+t+'</a></article>').join('');
+const isCrypto = t => t === 'BTC' || t === 'ETH';
+byId('guide').innerHTML = Object.entries(assets).map(([t,[n,d]])=>{
+  const href = isCrypto(t) ? 'https://github.com/coinmetrics/data' : 'https://etfiq.com/data/series/'+t.toLowerCase()+'.json';
+  const label = isCrypto(t) ? 'Serie de precios de Coin Metrics' : 'Serie del fondo '+t;
+  return '<article><h3>'+n+'</h3><p>'+d+'</p><a href="'+href+'">'+label+'</a></article>';
+}).join('');
 function normalize(set){
   const entries = [...set.list.children].map(d=>[d.querySelector('select').value,d.querySelector('input')]);
   const total = entries.reduce((s,[,f])=>s+Number(f.value),0);
