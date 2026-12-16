@@ -1,6 +1,6 @@
 .sim{max-width:1450px;margin:auto;padding:clamp(22px,5vw,76px)}
 .sim-hero{position:relative;border-bottom:3px solid var(--ink);padding:0 0 24px;margin-bottom:clamp(22px,4vw,48px)}
-.sim-hero h1{font:700 clamp(64px,12vw,155px)/.77 "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.055em;margin:19px 0 24px}
+.sim-hero h1{font:700 clamp(58px,8.5vw,120px)/.87 "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.055em;margin:19px 0 24px}
 .sim-hero p:last-child{font-size:clamp(18px,2.4vw,24px);max-width:45ch;margin-bottom:0}
 .sim-tag,.sim-label,.sim-chips button,.sim-toggle,.sim-legend,.sim-at,.sim-score span{font:600 12px/1.4 "IBM Plex Mono",monospace}
 .sim-tag{display:inline-block;background:var(--yellow);padding:5px 8px;letter-spacing:.04em}
@@ -16,7 +16,7 @@
 .sim button:hover{background:var(--yellow)}
 .sim fieldset{margin:0 0 12px;padding:8px 0 0;border:0;border-top:1px solid var(--ink);min-width:0}
 .sim legend{padding-right:7px;font:700 20px/1 "Archivo Narrow",sans-serif}
-.sim-mix{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px;align-items:end;margin-bottom:6px}
+.sim-mix{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:end;margin-bottom:6px}
 .sim select{width:100%;border:1px solid var(--ink);min-height:42px;padding:6px;color:var(--ink);background:var(--paper);font:inherit;font-size:16px;border-radius:0}
 .sim-mix .sim-weight{position:relative}.sim-mix .sim-weight input{padding-right:20px}.sim-mix .sim-weight span{position:absolute;right:5px;bottom:10px;pointer-events:none}
 .sim-total{font-size:13px;margin:8px 0}.sim-total.bad,#status.bad{color:#982a22}
@@ -40,4 +40,6 @@
 .sim-method{margin-top:20px}.sim-method summary{cursor:pointer;font-weight:700}
 .sim [hidden]{display:none!important}
 @media(max-width:780px){.sim-grid{grid-template-columns:1fr}}
-@media(max-width:480px){.sim-hero h1{font-size:clamp(54px,15vw,72px)}.sim-chart text{font-size:19px}}
+@media(max-width:480px){.sim-hero h1{font-size:clamp(47px,12vw,62px)}.sim-chart text{font-size:19px}}
+.sim-weight input{appearance:textfield;-moz-appearance:textfield}
+.sim-weight input::-webkit-inner-spin-button,.sim-weight input::-webkit-outer-spin-button{appearance:none;margin:0}
